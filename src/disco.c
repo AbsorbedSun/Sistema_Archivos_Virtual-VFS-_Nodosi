@@ -1,6 +1,4 @@
-/*
- * disco.c - Acceso directo al archivo .vfs mediante lseek/read/write.
- */
+/* disco.c - Acceso al archivo .vfs con lseek/read/write. */
 #include <string.h>
 #include <fcntl.h>
 #include <unistd.h>
@@ -25,8 +23,7 @@ int escribir(Disco *d, uint64_t off, const void *buf, uint32_t n)
     return 0;
 }
 
-/* Crea el archivo lleno de ceros (bitmaps, tabla de nodos-i y directorio
- * quedan vacíos) y escribe el superbloque en el bloque 0. */
+/* Crea el archivo en ceros y escribe el superbloque. */
 int disco_crear(Disco *d, const char *ruta, const Superbloque *sb)
 {
     memset(d, 0, sizeof(*d));

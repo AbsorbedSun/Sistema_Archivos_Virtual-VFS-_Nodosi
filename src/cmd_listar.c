@@ -1,6 +1,4 @@
-/*
- * cmd_listar.c - ./vfs listar <archivo_disco>
- */
+/* cmd_listar.c - ./vfs listar <archivo_disco> */
 #include <stdio.h>
 #include <time.h>
 #include "comandos.h"
@@ -11,7 +9,7 @@
 #define LINEA "------------------------------------------------------------------" \
               "------------------------------------------"
 
-/* Imprime la tabla de archivos; devuelve los bloques que usan (datos + índices) */
+/* En 'usados' deja los bloques ocupados por los archivos (datos + índices) */
 static int imprimir_archivos(Disco *d, uint32_t *usados)
 {
     printf("%s\n%-27s %7s %15s %10s %10s %-12s %s\n%s\n", LINEA, "Nombre", "Nodo-i",
@@ -50,7 +48,7 @@ static void imprimir_resumen(Disco *d, uint32_t usados)
     printf("  Espacio disponible     : %llu bytes (%llu KB)\n",
            (unsigned long long)libres, (unsigned long long)libres / 1024);
 
-    /* El bitmap, el superbloque y los nodos-i deben coincidir (sin fugas) */
+    /* bitmap, superbloque y nodos-i deben coincidir */
     uint32_t marcados = bloques_ocupados(d);
     uint32_t segun_sb = sb->bloques_datos - sb->bloques_libres;
     if (marcados == usados && marcados == segun_sb)

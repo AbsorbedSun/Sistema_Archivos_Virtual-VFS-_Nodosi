@@ -1,28 +1,20 @@
-/*
- * estructuras.h - Constantes y estructuras tal como se guardan en el disco.
- *
- * Distribución del archivo .vfs (bloques de 1 KB):
- *   Bloque 0          Superbloque
- *   Bloque 1          Bitmap de nodos-i
- *   Bloques 2..k      Bitmap de datos
- *   Bloques k+1..m    Tabla de nodos-i   (128 nodos-i x 64 bytes = 8 bloques)
- *   Bloques m+1..r    Directorio raíz    (128 entradas x 32 bytes = 4 bloques)
- *   Bloques r+1..N-1  Área de datos      (contenido + bloques de índices)
- */
+/* estructuras.h - Constantes y estructuras en disco.
+ * Orden en el .vfs: superbloque | bitmap nodos-i | bitmap datos |
+ *                   tabla de nodos-i (8 bloques) | directorio (4) | datos */
 #ifndef ESTRUCTURAS_H
 #define ESTRUCTURAS_H
 
 #include <stdint.h>
 
-#define B           1024u                  /* tamaño de bloque                 */
-#define P           (B / 4)                /* 256 apuntadores por bloque       */
+#define B           1024u
+#define P           (B / 4)                /* apuntadores por bloque */
 #define N_DIRECTOS  10u
 #define N_INODOS    128u
 #define TAM_INODO   64u
 #define MAX_NOMBRE  27u
 #define MAGIA       "VFS_INODE_ESCOM"
-#define MAX_BLOQUES (N_DIRECTOS + P + P * P)        /* 65,802 bloques          */
-#define MAX_BYTES   ((uint64_t)MAX_BLOQUES * B)     /* 67,381,248 bytes        */
+#define MAX_BLOQUES (N_DIRECTOS + P + P * P)        /* 65,802 */
+#define MAX_BYTES   ((uint64_t)MAX_BLOQUES * B)     /* ~64.26 MB */
 
 typedef struct {
     char     magia[16];
@@ -32,26 +24,19 @@ typedef struct {
     uint32_t ini_directorio, ini_datos, bloques_datos;
 } Superbloque;
 
-/* Nodo-i de exactamente 64 bytes (16 por bloque, la tabla ocupa 8 bloques):
- *   4  estado (1 bit) + bloques_datos (31 bits)  -> comparten un uint32_t
- *   4  tam_bytes
- *   8  fecha_creacion
- *  40  directos[10]
- *   4  indirecto_simple
- *   4  indirecto_doble
- * 31 bits alcanzan para 2,147,483,647 bloques; el máximo real es 65,802.
- * Los bloques de índices no se guardan: se calculan con bloques_indice_para(). */
+/* 64 bytes exactos. Los bloques de índices no se guardan, se calculan
+ * con bloques_indice_para(). */
 typedef struct {
-    uint32_t estado        : 1;            /* 0 libre, 1 ocupado              */
-    uint32_t bloques_datos : 31;           /* bloques de datos asignados      */
-    uint32_t tam_bytes;                    /* tamaño exacto en bytes          */
+    uint32_t estado        : 1;            /* 0 libre, 1 ocupado */
+    uint32_t bloques_datos : 31;
+    uint32_t tam_bytes;
     int64_t  fecha_creacion;
     uint32_t directos[N_DIRECTOS];
     uint32_t indirecto_simple;
     uint32_t indirecto_doble;
 } Inodo;
 
-typedef struct {                           /* nombre[0] == '\0' => entrada libre */
+typedef struct {                           /* nombre vacío = entrada libre */
     char     nombre[MAX_NOMBRE + 1];
     uint32_t inodo;
 } Entrada;

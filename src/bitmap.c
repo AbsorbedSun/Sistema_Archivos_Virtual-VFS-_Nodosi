@@ -1,20 +1,15 @@
-/*
- * bitmap.c - Mapas de bits de nodos-i y de bloques de datos.
- *            El bit i de un bitmap vive en el byte i/8, bit i%8.
- */
+/* bitmap.c - Mapas de bits. El bit i está en el byte i/8, posición i%8. */
 #include <stdio.h>
 #include "bitmap.h"
 #include "util.h"
 
 #define BITS_POR_BLOQUE (B * 8)
 
-/* ======================== Operaciones genéricas ======================== */
-
 int64_t bitmap_buscar(Disco *d, uint32_t inicio, uint32_t total, uint32_t desde)
 {
     uint8_t buf[B];
     for (uint32_t bit = desde; bit < total; ) {
-        uint32_t blq = bit / BITS_POR_BLOQUE;          /* se lee un bloque a la vez */
+        uint32_t blq = bit / BITS_POR_BLOQUE;
         if (leer_bloque(d, inicio + blq, buf)) return -1;
         for (; bit < total && bit / BITS_POR_BLOQUE == blq; bit++)
             if (!((buf[(bit % BITS_POR_BLOQUE) / 8] >> (bit % 8)) & 1)) return bit;
@@ -44,8 +39,6 @@ uint32_t bitmap_contar(Disco *d, uint32_t inicio, uint32_t total)
     return cuenta;
 }
 
-/* ============================== Nodos-i ============================== */
-
 int64_t nodo_reservar(Disco *d)
 {
     int64_t num = bitmap_buscar(d, d->sb.ini_bitmap_inodos, N_INODOS, 0);
@@ -61,12 +54,10 @@ int nodo_liberar(Disco *d, uint32_t num)
     return 0;
 }
 
-/* ========================= Bloques de datos ========================= */
-
 uint32_t bloque_reservar(Disco *d)
 {
     Superbloque *sb = &d->sb;
-    /* Se busca desde la pista (último liberado/reservado) y, si no hay, desde 0 */
+    /* primero desde la pista, luego desde el inicio */
     int64_t bit = bitmap_buscar(d, sb->ini_bitmap_datos, sb->bloques_datos, d->pista);
     if (bit < 0) bit = bitmap_buscar(d, sb->ini_bitmap_datos, sb->bloques_datos, 0);
     if (bit < 0 || bitmap_poner(d, sb->ini_bitmap_datos, (uint32_t)bit, 1) < 0) {

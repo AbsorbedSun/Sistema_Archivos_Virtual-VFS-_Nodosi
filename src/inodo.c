@@ -1,7 +1,4 @@
-/*
- * inodo.c - Lectura/escritura de nodos-i, traducción de bloques lógicos a
- *           físicos y liberación multinivel.
- */
+/* inodo.c - Nodos-i: lectura/escritura, traducción lógico->físico y liberación. */
 #include "inodo.h"
 #include "bitmap.h"
 #include "util.h"
@@ -23,8 +20,6 @@ int inodo_escribir(Disco *d, uint32_t num, const Inodo *ino)
     return escribir(d, offset_inodo(d, num), ino, TAM_INODO);
 }
 
-/* ============================ Cálculos ============================ */
-
 uint32_t bloques_datos_para(uint64_t bytes)
 {
     return (uint32_t)((bytes + B - 1) / B);
@@ -33,8 +28,8 @@ uint32_t bloques_datos_para(uint64_t bytes)
 uint32_t bloques_indice_para(uint32_t n)
 {
     if (n <= N_DIRECTOS)     return 0;
-    if (n <= N_DIRECTOS + P) return 1;                     /* simple                */
-    return 2 + (n - N_DIRECTOS - P + P - 1) / P;           /* simple + doble(1) + doble(2)s */
+    if (n <= N_DIRECTOS + P) return 1;
+    return 2 + (n - N_DIRECTOS - P + P - 1) / P;    /* simple + doble + tablas del doble */
 }
 
 const char *nivel_direccionamiento(uint32_t n)
@@ -43,10 +38,7 @@ const char *nivel_direccionamiento(uint32_t n)
          : n <= N_DIRECTOS + P ? "Ind. simple" : "Ind. doble";
 }
 
-/* ===================== Traducción lógico -> físico ===================== */
-
-/* Reserva un bloque; si es de índices lo llena de ceros, así un
- * apuntador en 0 siempre significa "sin asignar". */
+/* Los bloques de índices nacen en ceros: apuntador 0 = sin asignar */
 static uint32_t nuevo(Disco *d, int es_indice)
 {
     uint32_t num = bloque_reservar(d);
@@ -55,8 +47,7 @@ static uint32_t nuevo(Disco *d, int es_indice)
     return num;
 }
 
-/* Un apuntador asignado debe caer en el área de datos; si no, el disco
- * está corrupto y se rechaza (así nunca se leen bloques de control). */
+/* Rechaza apuntadores fuera del área de datos (disco corrupto) */
 static uint32_t validar(Disco *d, uint32_t ptr)
 {
     if (ptr != 0 && !bloque_es_de_datos(d, ptr)) {
@@ -66,14 +57,13 @@ static uint32_t validar(Disco *d, uint32_t ptr)
     return ptr;
 }
 
-/* Apuntador guardado dentro del nodo-i */
 static uint32_t en_inodo(Disco *d, uint32_t *ptr, int crear, int es_indice)
 {
     if (*ptr == 0 && crear) *ptr = nuevo(d, es_indice);
     return validar(d, *ptr);
 }
 
-/* Apuntador k guardado dentro del bloque de índices 'tabla' */
+/* Apuntador k del bloque de índices 'tabla' */
 static uint32_t en_tabla(Disco *d, uint32_t tabla, uint32_t k, int crear, int es_indice)
 {
     uint32_t ptr = 0;
@@ -86,30 +76,25 @@ static uint32_t en_tabla(Disco *d, uint32_t tabla, uint32_t k, int crear, int es
 
 uint32_t bloque_de(Disco *d, Inodo *ino, uint32_t i, int crear)
 {
-    if (i < N_DIRECTOS)                                        /* 0 .. 9        */
+    if (i < N_DIRECTOS)                                        /* 0..9 */
         return en_inodo(d, &ino->directos[i], crear, 0);
     i -= N_DIRECTOS;
-    if (i < P) {                                               /* 10 .. 265     */
+    if (i < P) {                                               /* 10..265 */
         uint32_t t = en_inodo(d, &ino->indirecto_simple, crear, 1);
         return en_tabla(d, t, i, crear, 0);
     }
-    i -= P;                                                    /* 266 .. 65801  */
+    i -= P;                                                    /* 266..65801 */
     uint32_t t1 = en_inodo(d, &ino->indirecto_doble, crear, 1);
     uint32_t t2 = en_tabla(d, t1, i / P, crear, 1);
     return en_tabla(d, t2, i % P, crear, 0);
 }
 
-/* ============================ Liberación ============================ */
-
-/* nivel 0: bloque de datos
- * nivel 1: bloque de índices -> datos            (indirecto simple)
- * nivel 2: bloque de índices -> índices -> datos (indirecto doble)
- * Primero libera lo que apunta y al final el propio bloque. */
+/* nivel: 0 datos, 1 indirecto simple, 2 indirecto doble */
 static uint32_t liberar(Disco *d, uint32_t num, int nivel)
 {
-    if (num == 0) return 0;                            /* apuntador sin asignar */
+    if (num == 0) return 0;
     if (!bloque_es_de_datos(d, num))
-        return bloque_liberar(d, num);                 /* solo emite advertencia */
+        return bloque_liberar(d, num);
 
     uint32_t liberados = 0, tabla[P];
     if (nivel > 0 && leer_bloque(d, num, tabla) == 0)

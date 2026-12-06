@@ -1,6 +1,4 @@
-/*
- * directorio.c - Operaciones sobre el directorio raíz plano.
- */
+/* directorio.c - Directorio raíz plano. */
 #include <string.h>
 #include "directorio.h"
 #include "util.h"
