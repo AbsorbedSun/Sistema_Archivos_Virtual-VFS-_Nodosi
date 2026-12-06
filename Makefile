@@ -1,20 +1,25 @@
 CC      = gcc
-CFLAGS  = -std=c11 -Wall -Wextra -O2 -D_FILE_OFFSET_BITS=64 -D_POSIX_C_SOURCE=200809L
-OBJS    = main.o comandos.o disco.o bitmap.o inodo.o directorio.o
+CFLAGS  = -std=c11 -Wall -Wextra -O2 -D_FILE_OFFSET_BITS=64 -D_POSIX_C_SOURCE=200809L \
+          -Iinclude -MMD -MP
+SRC     = $(wildcard src/*.c)
+OBJ     = $(SRC:src/%.c=obj/%.o)
 TARGET  = vfs
 
-all: $(TARGET)
+$(TARGET): $(OBJ)
+	$(CC) -o $@ $^
 
-$(TARGET): $(OBJS)
-	$(CC) $(CFLAGS) -o $@ $(OBJS)
+obj/%.o: src/%.c | obj
+	$(CC) $(CFLAGS) -c $< -o $@
 
-%.o: %.c disco.h bitmap.h inodo.h directorio.h comandos.h
-	$(CC) $(CFLAGS) -c $<
+obj:
+	mkdir -p obj
 
 pruebas: $(TARGET)
 	./pruebas.sh
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -rf obj $(TARGET)
 
-.PHONY: all clean pruebas
+-include $(OBJ:.o=.d)
+
+.PHONY: pruebas clean
