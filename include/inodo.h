@@ -1,4 +1,7 @@
-/* inodo.h - Nodos-i: 10 directos + indirecto simple + indirecto doble. */
+/*
+ * inodo.h - Nodos-i y redirección multinivel de bloques:
+ *           10 directos + indirecto simple (256) + indirecto doble (256 x 256).
+ */
 #ifndef INODO_H
 #define INODO_H
 
@@ -12,11 +15,13 @@ uint32_t    bloques_datos_para(uint64_t bytes);
 uint32_t    bloques_indice_para(uint32_t bloques_datos);
 const char *nivel_direccionamiento(uint32_t bloques_datos);
 
-/* Bloque lógico i -> físico. Con crear=1 reserva lo que falte.
- * Devuelve 0 si no existe o hubo error. */
+/* Traduce el bloque lógico i del archivo al bloque físico del disco.
+ * crear = 1: reserva en el camino los bloques de datos e índices que falten.
+ * crear = 0: solo consulta.  Devuelve 0 si no existe o hubo error. */
 uint32_t    bloque_de(Disco *d, Inodo *ino, uint32_t i, int crear);
 
-/* Devuelve cuántos bloques liberó (datos + índices). */
+/* Libera directos, indirecto simple e indirecto doble (datos e índices).
+ * Devuelve cuántos bloques se liberaron. */
 uint32_t    inodo_liberar(Disco *d, Inodo *ino);
 
 #endif

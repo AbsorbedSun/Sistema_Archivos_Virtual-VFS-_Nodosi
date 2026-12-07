@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# pruebas.sh - Pruebas automaticas del VFS sobre un disco de 100 MB (compilar antes con make)
+# pruebas.sh - Pruebas automaticas del VFS (disco de 100 MB, bloques de 1 KB)
+# Uso: ./pruebas.sh        (requiere haber compilado con 'make')
 
 VFS=./vfs
 DISCO=prueba.vfs
@@ -10,9 +11,10 @@ ok=0; fallas=0
 pasa()  { echo "  [OK]    $1"; ok=$((ok+1)); }
 falla() { echo "  [FALLA] $1"; fallas=$((fallas+1)); }
 
+# Crea un archivo aleatorio de N bytes
 crear() { head -c "$2" /dev/urandom > "$TMP/$1"; }
 
-# copia rv, extrae vr y compara sha256
+# Copia rv, extrae vr y compara sha256
 ida_y_vuelta() {
     local nombre=$1
     if ! $VFS copiar rv $DISCO "$TMP/$nombre" "$nombre" >/dev/null; then
@@ -26,7 +28,7 @@ ida_y_vuelta() {
     else falla "sha256 distinto: $nombre"; fi
 }
 
-# el comando debe fallar
+# Verifica que un comando FALLE y muestre un mensaje
 debe_fallar() {
     local desc=$1; shift
     local salida
@@ -54,12 +56,12 @@ echo "== 2. Escalonamiento de niveles (directos / simple / doble) =="
 crear vacio.bin       0
 crear peq_1b.bin      1
 crear peq_10k.bin     10240        # exactamente 10 bloques: solo directos
-crear med_10k1.bin    10241        # 11 bloques: entra el indirecto simple
-crear med_50k.bin     51200
+crear med_10k1.bin    10241        # 11 bloques: activa indirecto simple
+crear med_50k.bin     51200        # ~50 KB
 crear med_266.bin     272384       # 266 bloques: llena el indirecto simple
-crear gde_267.bin     272385       # 267 bloques: entra el indirecto doble
-crear gde_500k.bin    512000
-crear gde_10m.bin     10485760
+crear gde_267.bin     272385       # 267 bloques: activa indirecto doble
+crear gde_500k.bin    512000       # >= 500 KB
+crear gde_10m.bin     10485760     # 10 MB
 for f in vacio.bin peq_1b.bin peq_10k.bin med_10k1.bin med_50k.bin med_266.bin \
          gde_267.bin gde_500k.bin gde_10m.bin; do
     ida_y_vuelta $f
@@ -68,9 +70,9 @@ cp /bin/ls "$TMP/ejecutable_ls"; ida_y_vuelta ejecutable_ls
 consistente "tras escalonamiento"
 
 echo "== 3. Limites de capacidad =="
-crear max_inodo.bin   67381248     # capacidad exacta de un nodo-i
+crear max_inodo.bin   67381248     # 65,802 bloques: capacidad exacta de un nodo-i
 crear max_mas1.bin    67381249     # 1 byte de mas
-crear de_100mb.bin    104857600
+crear de_100mb.bin    104857600    # archivo de 100 MB
 debe_fallar "archivo de 100 MB (excede nodo-i)" $VFS copiar rv $DISCO "$TMP/de_100mb.bin" grande100
 debe_fallar "archivo de 64.26 MB + 1 byte"       $VFS copiar rv $DISCO "$TMP/max_mas1.bin" casi
 ida_y_vuelta max_inodo.bin
@@ -94,7 +96,7 @@ done
 for ciclo in 1 2 3; do
     ida_y_vuelta gde_10m.bin; ida_y_vuelta med_50k.bin; ida_y_vuelta max_inodo.bin
     $VFS borrar $DISCO med_50k.bin >/dev/null
-    ida_y_vuelta gde_500k.bin    # reutiliza huecos
+    ida_y_vuelta gde_500k.bin    # reutiliza huecos (fragmentacion)
     for f in gde_10m.bin max_inodo.bin gde_500k.bin; do $VFS borrar $DISCO $f >/dev/null; done
     [ "$(libres)" = "$LIBRES_INI" ] && pasa "ciclo $ciclo sin fugas" || falla "ciclo $ciclo con fugas"
 done

@@ -17,9 +17,12 @@ obj:
 pruebas: $(TARGET)
 	./pruebas.sh
 
+pruebas-pdf: $(TARGET)
+	./pruebas_pdf.sh
+
 clean:
-	rm -rf obj $(TARGET)
+	rm -rf obj $(TARGET) prueba_pdf
 
 -include $(OBJ:.o=.d)
 
-.PHONY: pruebas clean
+.PHONY: pruebas pruebas-pdf clean

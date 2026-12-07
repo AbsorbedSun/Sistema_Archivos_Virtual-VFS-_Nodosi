@@ -7,6 +7,7 @@ Proyecto final de Sistemas Operativos (ESCOM - IPN). Es un sistema de archivos p
 ```bash
 make                 # genera ./vfs
 ./pruebas.sh         # 46 pruebas automáticas (o: make pruebas)
+./pruebas_pdf.sh     # prueba guiada con los casos del PDF (o: make pruebas-pdf)
 ```
 
 ```bash
@@ -33,7 +34,8 @@ sha256sum foto.jpg copia.jpg      # deben coincidir
 ```
 vfs_nodos_i/
 ├── Makefile
-├── pruebas.sh
+├── pruebas.sh               46 pruebas automáticas
+├── pruebas_pdf.sh           prueba guiada: disco de 8 MB, archivos pequeño, mediano y grande
 ├── include/                 interfaces públicas (.h)
 │   ├── estructuras.h        constantes y estructuras en disco (Superbloque, Inodo, Entrada)
 │   ├── util.h               error()
@@ -123,3 +125,16 @@ El `.vfs` nunca se carga completo en RAM. En memoria solo están el superbloque 
 Sigue el orden de la especificación: primero `directos[0..9]`; luego los datos del indirecto simple y el propio bloque simple; luego, por cada bloque de nivel 2, sus datos y el bloque mismo, y al final el bloque de nivel 1. Después se libera el nodo-i en su bitmap, se limpia la entrada del directorio y se actualizan los contadores del superbloque.
 
 `listar` incluye una línea de **Consistencia** que cuenta los bits ocupados del bitmap y los compara con el superbloque y con la suma de bloques de todos los nodos-i. Sirve para demostrar que no hay fugas después de varios ciclos de escritura y borrado.
+
+## Prueba guiada con los casos del PDF
+
+`./pruebas_pdf.sh` repite paso a paso la prueba de la especificación y muestra cada comando con su salida:
+
+1. Formatea `sistema.vfs` de 8 MB y comprueba que mida 8,388,608 bytes.
+2. Crea `peq.bin` (8,192 B), `med.bin` (51,200 B) y `gde.bin` (512,000 B).
+3. Los copia al disco virtual con `copiar rv`.
+4. Con `listar`, verifica que usen los niveles Directo, Ind. simple e Ind. doble.
+5. Los extrae con `copiar vr` y compara el `sha256sum` de cada original con su copia.
+6. Borra los tres y verifica que `listar` muestre `128 / 128` nodos-i libres, `8177 / 8177` bloques libres y `Consistencia : OK`.
+
+Por defecto trabaja en una carpeta temporal que se borra al terminar. Con `./pruebas_pdf.sh --conservar` deja el disco y los archivos en `prueba_pdf/` para revisarlos.

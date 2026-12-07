@@ -1,4 +1,6 @@
-/* cmd_formatear.c - ./vfs formatear <archivo_disco> <tamano_MB> [-f] */
+/*
+ * cmd_formatear.c - ./vfs formatear [-f] <archivo_disco> <tamano_MB>
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -8,14 +10,15 @@
 
 #define MIN_MB 1
 #define MAX_MB 4096
-#define MIN_BLOQUES_DATOS 64u
+#define MIN_BLOQUES_DATOS 64u   /* área mínima de datos aceptada */
 
+/* Calcula dónde empieza cada región para un disco de 'mb' megabytes */
 static Superbloque calcular_regiones(uint32_t mb)
 {
     Superbloque sb = {0};
     memcpy(sb.magia, MAGIA, sizeof MAGIA);
     sb.tam_bloque        = B;
-    sb.total_bloques     = mb * 1024;
+    sb.total_bloques     = mb * 1024;                      /* 1 MB = 1024 bloques */
     sb.total_inodos      = sb.inodos_libres = N_INODOS;
     sb.ini_bitmap_inodos = 1;
     sb.ini_bitmap_datos  = 2;

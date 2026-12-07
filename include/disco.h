@@ -1,4 +1,8 @@
-/* disco.h - Acceso al archivo .vfs por posición (lseek), sin cargarlo en memoria. */
+/*
+ * disco.h - Capa más baja: abrir/cerrar el archivo .vfs y leer/escribir
+ *           bytes o bloques en una posición exacta (lseek + read/write).
+ *           El archivo .vfs nunca se carga completo en memoria.
+ */
 #ifndef DISCO_H
 #define DISCO_H
 
@@ -6,12 +10,12 @@
 #include "estructuras.h"
 
 typedef struct {
-    int         fd;
-    Superbloque sb;
-    uint32_t    pista;       /* desde dónde buscar el siguiente bloque libre */
+    int         fd;          /* descriptor del archivo .vfs                 */
+    Superbloque sb;          /* copia en memoria del superbloque            */
+    uint32_t    pista;       /* dónde empezar a buscar un bloque libre      */
 } Disco;
 
-int disco_crear(Disco *d, const char *ruta, const Superbloque *sb);
+int disco_crear(Disco *d, const char *ruta, const Superbloque *sb); /* formatear */
 int disco_abrir(Disco *d, const char *ruta);
 int disco_cerrar(Disco *d, int guardar_superbloque);
 

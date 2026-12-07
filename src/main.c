@@ -1,4 +1,6 @@
-/* main.c - Interpreta los argumentos, abre el disco y ejecuta el comando. */
+/*
+ * main.c - Lee la línea de comandos, abre el disco y llama al comando.
+ */
 #include <stdio.h>
 #include <string.h>
 #include "comandos.h"
@@ -22,7 +24,7 @@ int main(int argc, char *argv[])
     const char *cmd = argv[1];
 
     if (strcmp(cmd, "formatear") == 0) {
-        /* -f puede ir en cualquier posición */
+        /* La bandera -f puede ir en cualquier posición después de "formatear" */
         const char *arg[2];
         int forzar = 0, n = 0;
         for (int i = 2; i < argc; i++) {
@@ -34,6 +36,7 @@ int main(int argc, char *argv[])
         return cmd_formatear(arg[0], arg[1], forzar);
     }
 
+    /* El resto de los comandos trabaja sobre un disco ya formateado */
     int es_copiar = strcmp(cmd, "copiar") == 0;
     int es_borrar = strcmp(cmd, "borrar") == 0;
     int es_listar = strcmp(cmd, "listar") == 0;
@@ -52,6 +55,6 @@ int main(int argc, char *argv[])
     else if (strcmp(argv[2], "rv") == 0)   rc = cmd_copiar_rv(&d, argv[4], argv[5]);
     else                                   { rc = cmd_copiar_vr(&d, argv[4], argv[5]); modifica = 0; }
 
-    /* el superbloque solo se guarda si hubo cambios */
+    /* Guardar el superbloque solo si el comando cambió los contadores */
     return disco_cerrar(&d, modifica) || rc;
 }

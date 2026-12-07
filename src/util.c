@@ -1,4 +1,6 @@
-/* util.c - Funciones auxiliares. */
+/*
+ * util.c - Utilidades comunes.
+ */
 #include <stdio.h>
 #include <stdarg.h>
 #include "util.h"

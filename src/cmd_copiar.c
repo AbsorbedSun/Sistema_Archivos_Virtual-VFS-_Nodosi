@@ -1,4 +1,7 @@
-/* cmd_copiar.c - ./vfs copiar rv|vr: real -> virtual y virtual -> real. */
+/*
+ * cmd_copiar.c - ./vfs copiar rv <disco> <archivo_real> <nombre_virtual>
+ *                ./vfs copiar vr <disco> <nombre_virtual> <archivo_real>
+ */
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
@@ -9,7 +12,8 @@
 #include "directorio.h"
 #include "util.h"
 
-/* Se valida todo antes de tocar el disco */
+/* Verifica, antes de tocar el disco, que el archivo cabe (nodo-i, entrada
+ * de directorio y bloques de datos + índices). */
 static int validar_espacio(Disco *d, const char *origen, const char *nombre, uint64_t tam)
 {
     Entrada e;
@@ -34,6 +38,8 @@ static int validar_espacio(Disco *d, const char *origen, const char *nombre, uin
     return 0;
 }
 
+/* Copia el contenido de 'in' al disco; bloque_de() va llenando los
+ * directos, el indirecto simple y el doble conforme hacen falta. */
 static int escribir_contenido(Disco *d, FILE *in, Inodo *ino, uint64_t tam)
 {
     uint8_t buf[B];
@@ -62,11 +68,12 @@ int cmd_copiar_rv(Disco *d, const char *origen, const char *nombre)
     Inodo ino = {0};
     int rc = escribir_contenido(d, in, &ino, tam);
     fclose(in);
-    if (rc) {                                        /* revertir */
+    if (rc) {                                        /* revertir lo reservado */
         inodo_liberar(d, &ino);
         return error("la copia se revirtio; el disco virtual no cambio");
     }
 
+    /* Registrar: nodo-i, bitmap de nodos-i y entrada del directorio */
     Entrada e;
     int entrada = dir_buscar(d, "", &e);
     int64_t num = nodo_reservar(d);
@@ -104,11 +111,12 @@ int cmd_copiar_vr(Disco *d, const char *nombre, const char *destino)
     FILE *out = fopen(destino, "wb");
     if (!out) return error("no se pudo crear '%s'", destino);
 
+    /* Recorre los bloques en orden lógico y escribe exactamente tam_bytes */
     uint8_t buf[B];
     uint32_t restantes = ino.tam_bytes;
     int rc = 0;
     for (uint32_t i = 0; i < ino.bloques_datos && rc == 0; i++) {
-        uint32_t n = restantes < B ? restantes : B;
+        uint32_t n = restantes < B ? restantes : B;          /* el último va incompleto */
         uint32_t fisico = bloque_de(d, &ino, i, 0);
         if (fisico == 0 || leer_bloque(d, fisico, buf) || fwrite(buf, 1, n, out) != n)
             rc = error("no se pudo extraer el bloque %u de '%s'", i, nombre);
