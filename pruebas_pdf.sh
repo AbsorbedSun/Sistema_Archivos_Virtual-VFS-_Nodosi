@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# pruebas_pdf.sh - Prueba guiada con los casos de la especificacion:
-#   disco de 8 MB (ejemplo del PDF) y archivos pequeno, mediano y grande
+#   disco de 8 MB  y archivos pequeno, mediano y grande
 #   para validar los tres niveles de direccionamiento.
 #
 # Uso:  make && ./pruebas_pdf.sh            (borra los archivos al terminar)
@@ -70,7 +69,7 @@ echo "$salida" | grep -q "Nodos-i libres/totales : 128 / 128" \
     && pasa "Nodos-i libres/totales : 128 / 128" || falla "quedaron nodos-i ocupados"
 echo "$salida" | grep -q "Bloques libres/totales : 8177 / 8177" \
     && pasa "Bloques libres/totales : 8177 / 8177 (ningun bloque perdido)" || falla "quedaron bloques ocupados"
-echo "$salida" | grep -q "Consistencia           : OK" \
+echo "$salida" | grep -Eq "Consistencia +: OK" \
     && pasa "Consistencia : OK" || falla "Consistencia con error"
 
 echo

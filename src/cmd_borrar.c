@@ -17,10 +17,10 @@ int cmd_borrar(Disco *d, const char *nombre)
     if (idx < 0) return error("el archivo '%s' no existe en el disco virtual", nombre);
     if (inodo_leer(d, e.inodo, &ino)) return 1;
 
-    /* Pasos 1-3: directos, indirecto simple e indirecto doble (datos e índices) */
+    /* directos, indirecto simple e indirecto doble (datos e índices) */
     uint32_t liberados = inodo_liberar(d, &ino);
 
-    /* Paso 4: nodo-i, su bit en el bitmap y la entrada del directorio */
+    /* nodo-i, su bit en el bitmap y la entrada del directorio */
     Inodo vacio = {0};
     Entrada libre = {0};
     if (inodo_escribir(d, e.inodo, &vacio) || nodo_liberar(d, e.inodo) ||

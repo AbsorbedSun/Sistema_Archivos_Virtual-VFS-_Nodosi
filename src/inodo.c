@@ -23,7 +23,7 @@ int inodo_escribir(Disco *d, uint32_t num, const Inodo *ino)
     return escribir(d, offset_inodo(d, num), ino, TAM_INODO);
 }
 
-/* ============================ Cálculos ============================ */
+/*  Cálculos  */
 
 uint32_t bloques_datos_para(uint64_t bytes)
 {
@@ -33,7 +33,7 @@ uint32_t bloques_datos_para(uint64_t bytes)
 uint32_t bloques_indice_para(uint32_t n)
 {
     if (n <= N_DIRECTOS)     return 0;
-    if (n <= N_DIRECTOS + P) return 1;                     /* simple                */
+    if (n <= N_DIRECTOS + P) return 1;                     /* simple */
     return 2 + (n - N_DIRECTOS - P + P - 1) / P;           /* simple + doble(1) + doble(2)s */
 }
 
@@ -43,7 +43,7 @@ const char *nivel_direccionamiento(uint32_t n)
          : n <= N_DIRECTOS + P ? "Ind. simple" : "Ind. doble";
 }
 
-/* ===================== Traducción lógico -> físico ===================== */
+/*  Traducción lógico -> físico  */
 
 /* Reserva un bloque; si es de índices lo llena de ceros, así un
  * apuntador en 0 siempre significa "sin asignar". */
@@ -86,20 +86,20 @@ static uint32_t en_tabla(Disco *d, uint32_t tabla, uint32_t k, int crear, int es
 
 uint32_t bloque_de(Disco *d, Inodo *ino, uint32_t i, int crear)
 {
-    if (i < N_DIRECTOS)                                        /* 0 .. 9        */
+    if (i < N_DIRECTOS)                                        /* 0 .. 9 */
         return en_inodo(d, &ino->directos[i], crear, 0);
     i -= N_DIRECTOS;
-    if (i < P) {                                               /* 10 .. 265     */
+    if (i < P) {                                               /* 10 .. 265 */
         uint32_t t = en_inodo(d, &ino->indirecto_simple, crear, 1);
         return en_tabla(d, t, i, crear, 0);
     }
-    i -= P;                                                    /* 266 .. 65801  */
+    i -= P;                                                    /* 266 .. 65801 */
     uint32_t t1 = en_inodo(d, &ino->indirecto_doble, crear, 1);
     uint32_t t2 = en_tabla(d, t1, i / P, crear, 1);
     return en_tabla(d, t2, i % P, crear, 0);
 }
 
-/* ============================ Liberación ============================ */
+/*  Liberación  */
 
 /* nivel 0: bloque de datos
  * nivel 1: bloque de índices -> datos            (indirecto simple)

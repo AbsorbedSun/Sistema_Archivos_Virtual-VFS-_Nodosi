@@ -37,7 +37,7 @@ debe_fallar() {
 }
 
 consistente() {
-    if $VFS listar $DISCO | grep -q "Consistencia           : OK"; then pasa "bitmap consistente ($1)"
+    if $VFS listar $DISCO | grep -Eq "Consistencia +: OK"; then pasa "bitmap consistente ($1)"
     else falla "bitmap inconsistente ($1)"; fi
 }
 

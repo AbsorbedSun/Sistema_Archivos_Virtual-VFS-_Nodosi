@@ -17,15 +17,15 @@ static Superbloque calcular_regiones(uint32_t mb)
 {
     Superbloque sb = {0};
     memcpy(sb.magia, MAGIA, sizeof MAGIA);
-    sb.tam_bloque        = B;
-    sb.total_bloques     = mb * 1024;                      /* 1 MB = 1024 bloques */
-    sb.total_inodos      = sb.inodos_libres = N_INODOS;
+    sb.tam_bloque = B;
+    sb.total_bloques = mb * 1024;                      /* 1 MB = 1024 bloques */
+    sb.total_inodos = sb.inodos_libres = N_INODOS;
     sb.ini_bitmap_inodos = 1;
-    sb.ini_bitmap_datos  = 2;
-    sb.ini_tabla_inodos  = 2 + (sb.total_bloques + B * 8 - 1) / (B * 8);
-    sb.ini_directorio    = sb.ini_tabla_inodos + N_INODOS * TAM_INODO / B;
-    sb.ini_datos         = sb.ini_directorio + N_INODOS * sizeof(Entrada) / B;
-    sb.bloques_datos     = sb.bloques_libres = sb.total_bloques - sb.ini_datos;
+    sb.ini_bitmap_datos = 2;
+    sb.ini_tabla_inodos = 2 + (sb.total_bloques + B * 8 - 1) / (B * 8);
+    sb.ini_directorio = sb.ini_tabla_inodos + N_INODOS * TAM_INODO / B;
+    sb.ini_datos = sb.ini_directorio + N_INODOS * sizeof(Entrada) / B;
+    sb.bloques_datos = sb.bloques_libres = sb.total_bloques - sb.ini_datos;
     return sb;
 }
 
@@ -40,12 +40,12 @@ static int confirmar_sobrescritura(const char *ruta)
 static void imprimir_regiones(const Superbloque *sb)
 {
     struct { const char *nombre; uint32_t ini, fin; } r[] = {
-        { "1. Superbloque",       0,                    0 },
-        { "2. Bitmap de nodos-i", 1,                    1 },
-        { "3. Bitmap de datos",   2,                    sb->ini_tabla_inodos - 1 },
-        { "4. Tabla de nodos-i",  sb->ini_tabla_inodos, sb->ini_directorio - 1 },
-        { "5. Directorio raiz",   sb->ini_directorio,   sb->ini_datos - 1 },
-        { "6. Area de datos",     sb->ini_datos,        sb->total_bloques - 1 },
+        { "1. Superbloque", 0, 0 },
+        { "2. Bitmap de nodos-i", 1, 1 },
+        { "3. Bitmap de datos", 2, sb->ini_tabla_inodos - 1 },
+        { "4. Tabla de nodos-i", sb->ini_tabla_inodos, sb->ini_directorio - 1 },
+        { "5. Directorio raiz", sb->ini_directorio, sb->ini_datos - 1 },
+        { "6. Area de datos", sb->ini_datos, sb->total_bloques - 1 },
     };
     printf("  %-22s %8s %8s %8s\n", "Region", "Inicio", "Fin", "Bloques");
     for (int i = 0; i < 6; i++)

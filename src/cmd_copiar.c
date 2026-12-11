@@ -79,9 +79,9 @@ int cmd_copiar_rv(Disco *d, const char *origen, const char *nombre)
     int64_t num = nodo_reservar(d);
     if (entrada < 0 || num < 0) return 1;
 
-    ino.estado         = 1;
-    ino.tam_bytes      = (uint32_t)tam;
-    ino.bloques_datos  = bloques_datos_para(tam) & 0x7FFFFFFFu;   /* campo de 31 bits */
+    ino.estado = 1;
+    ino.tam_bytes = (uint32_t)tam;
+    ino.bloques_datos = bloques_datos_para(tam) & 0x7FFFFFFFu;   /* campo de 31 bits */
     ino.fecha_creacion = time(NULL);
     strncpy(e.nombre, nombre, MAX_NOMBRE);
     e.inodo = (uint32_t)num;

@@ -34,9 +34,8 @@ int dir_buscar(Disco *d, const char *nombre, Entrada *e)
 int dir_nombre_invalido(const char *nombre)
 {
     size_t len = strlen(nombre);
-    if (len == 0)            return error("el nombre virtual no puede estar vacio");
-    if (len > MAX_NOMBRE)    return error("el nombre '%s' tiene %zu caracteres; el maximo es %u",
-                                          nombre, len, MAX_NOMBRE);
+    if (len == 0) return error("el nombre virtual no puede estar vacio");
+    if (len > MAX_NOMBRE) return error("el nombre '%s' tiene %zu caracteres; el maximo es %u", nombre, len, MAX_NOMBRE);
     if (strchr(nombre, '/')) return error("el sistema es plano: el nombre no puede contener '/'");
     return 0;
 }

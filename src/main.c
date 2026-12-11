@@ -29,8 +29,8 @@ int main(int argc, char *argv[])
         int forzar = 0, n = 0;
         for (int i = 2; i < argc; i++) {
             if (strcmp(argv[i], "-f") == 0) forzar = 1;
-            else if (n < 2)                 arg[n++] = argv[i];
-            else                            return uso();
+            else if (n < 2) arg[n++] = argv[i];
+            else return uso();
         }
         if (n != 2) return uso();
         return cmd_formatear(arg[0], arg[1], forzar);
@@ -50,10 +50,10 @@ int main(int argc, char *argv[])
     if (disco_abrir(&d, es_copiar ? argv[3] : argv[2])) return 1;
 
     int rc, modifica = 1;
-    if (es_listar)                         { rc = cmd_listar(&d); modifica = 0; }
-    else if (es_borrar)                    rc = cmd_borrar(&d, argv[3]);
-    else if (strcmp(argv[2], "rv") == 0)   rc = cmd_copiar_rv(&d, argv[4], argv[5]);
-    else                                   { rc = cmd_copiar_vr(&d, argv[4], argv[5]); modifica = 0; }
+    if (es_listar) { rc = cmd_listar(&d); modifica = 0; }
+    else if (es_borrar) rc = cmd_borrar(&d, argv[3]);
+    else if (strcmp(argv[2], "rv") == 0) rc = cmd_copiar_rv(&d, argv[4], argv[5]);
+    else { rc = cmd_copiar_vr(&d, argv[4], argv[5]); modifica = 0; }
 
     /* Guardar el superbloque solo si el comando cambió los contadores */
     return disco_cerrar(&d, modifica) || rc;

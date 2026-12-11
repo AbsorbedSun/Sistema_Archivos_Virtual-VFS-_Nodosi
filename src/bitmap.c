@@ -8,7 +8,7 @@
 
 #define BITS_POR_BLOQUE (B * 8)
 
-/* ======================== Operaciones genéricas ======================== */
+/* Operaciones genéricas */
 
 int64_t bitmap_buscar(Disco *d, uint32_t inicio, uint32_t total, uint32_t desde)
 {
@@ -44,7 +44,7 @@ uint32_t bitmap_contar(Disco *d, uint32_t inicio, uint32_t total)
     return cuenta;
 }
 
-/* ============================== Nodos-i ============================== */
+/* Nodos-i */
 
 int64_t nodo_reservar(Disco *d)
 {
@@ -61,7 +61,7 @@ int nodo_liberar(Disco *d, uint32_t num)
     return 0;
 }
 
-/* ========================= Bloques de datos ========================= */
+/* =Bloques de datos =*/
 
 uint32_t bloque_reservar(Disco *d)
 {

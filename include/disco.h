@@ -10,9 +10,9 @@
 #include "estructuras.h"
 
 typedef struct {
-    int         fd;          /* descriptor del archivo .vfs                 */
-    Superbloque sb;          /* copia en memoria del superbloque            */
-    uint32_t    pista;       /* dónde empezar a buscar un bloque libre      */
+    int         fd;          /* descriptor del archivo .vfs */
+    Superbloque sb;          /* copia en memoria del superbloque */
+    uint32_t    pista;       /* dónde empezar a buscar un bloque libre */
 } Disco;
 
 int disco_crear(Disco *d, const char *ruta, const Superbloque *sb); /* formatear */

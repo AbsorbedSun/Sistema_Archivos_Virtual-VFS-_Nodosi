@@ -14,15 +14,15 @@
 
 #include <stdint.h>
 
-#define B           1024u                  /* tamaño de bloque                 */
-#define P           (B / 4)                /* 256 apuntadores por bloque       */
+#define B           1024u                  /* tamaño de bloque */
+#define P           (B / 4)                /* 256 apuntadores por bloque */
 #define N_DIRECTOS  10u
 #define N_INODOS    128u
 #define TAM_INODO   64u
 #define MAX_NOMBRE  27u
 #define MAGIA       "VFS_INODE_ESCOM"
-#define MAX_BLOQUES (N_DIRECTOS + P + P * P)        /* 65,802 bloques          */
-#define MAX_BYTES   ((uint64_t)MAX_BLOQUES * B)     /* 67,381,248 bytes        */
+#define MAX_BLOQUES (N_DIRECTOS + P + P * P)        /* 65,802 bloques */
+#define MAX_BYTES   ((uint64_t)MAX_BLOQUES * B)     /* 67,381,248 bytes */
 
 typedef struct {
     char     magia[16];
@@ -42,9 +42,9 @@ typedef struct {
  * 31 bits alcanzan para 2,147,483,647 bloques; el máximo real es 65,802.
  * Los bloques de índices no se guardan: se calculan con bloques_indice_para(). */
 typedef struct {
-    uint32_t estado        : 1;            /* 0 libre, 1 ocupado              */
-    uint32_t bloques_datos : 31;           /* bloques de datos asignados      */
-    uint32_t tam_bytes;                    /* tamaño exacto en bytes          */
+    uint32_t estado        : 1;            /* 0 libre, 1 ocupado */
+    uint32_t bloques_datos : 31;           /* bloques de datos asignados */
+    uint32_t tam_bytes;                    /* tamaño exacto en bytes */
     int64_t  fecha_creacion;
     uint32_t directos[N_DIRECTOS];
     uint32_t indirecto_simple;

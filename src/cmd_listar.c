@@ -47,16 +47,16 @@ static void imprimir_resumen(Disco *d, uint32_t usados)
     printf("Resumen de ocupacion:\n");
     printf("  Nodos-i libres/totales : %u / %u\n", sb->inodos_libres, sb->total_inodos);
     printf("  Bloques libres/totales : %u / %u (area de datos)\n", sb->bloques_libres, sb->bloques_datos);
-    printf("  Espacio disponible     : %llu bytes (%llu KB)\n",
+    printf("  Espacio disponible : %llu bytes (%llu KB)\n",
            (unsigned long long)libres, (unsigned long long)libres / 1024);
 
     /* El bitmap, el superbloque y los nodos-i deben coincidir (sin fugas) */
     uint32_t marcados = bloques_ocupados(d);
     uint32_t segun_sb = sb->bloques_datos - sb->bloques_libres;
     if (marcados == usados && marcados == segun_sb)
-        printf("  Consistencia           : OK (bitmap = superbloque = %u bloques ocupados)\n", marcados);
+        printf("  Consistencia : OK (bitmap = superbloque = %u bloques ocupados)\n", marcados);
     else
-        printf("  Consistencia           : ERROR (bitmap %u, superbloque %u, nodos-i %u)\n",
+        printf("  Consistencia : ERROR (bitmap %u, superbloque %u, nodos-i %u)\n",
                marcados, segun_sb, usados);
 }
 
